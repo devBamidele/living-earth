@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="color-scheme" content="dark light">
+<title>Living Earth</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #000;
+    --label: rgba(255, 255, 255, 0.86);
+    --label-dim: rgba(255, 255, 255, 0.55);
+  }
+  @media (prefers-color-scheme: light) {
+    /* A wallpaper of space stays dark, but lifts to a deep slate in Light mode. */
+    :root { --bg: #0b1424; }
+  }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden;
+    background: var(--bg);
+    -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none;
+    cursor: default;
+  }
+  ::-webkit-scrollbar { display: none; }
+  *:focus, *:focus-visible { outline: none; }
+  #globe {
+    position: fixed; inset: 0; width: 100vw; height: 100vh; display: block;
+    opacity: 0; transition: opacity 1.4s ease-out;
+    touch-action: none;
+  }
+  html.ready #globe { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { #globe { transition-duration: 0.3s; } }
+  /* Interaction cursors only when interaction is possible (Plash Browsing Mode or a normal browser). */
+  html:not(.is-plash-app) #globe, html.plash-is-browsing-mode #globe { cursor: grab; }
+  html:not(.is-plash-app) #globe.dragging, html.plash-is-browsing-mode #globe.dragging { cursor: grabbing; }
+  html:not(.is-plash-app) #globe.over-pin, html.plash-is-browsing-mode #globe.over-pin { cursor: pointer; }
+
+  #label {
+    position: fixed; pointer-events: none;
+    font: 300 15px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+    color: var(--label); letter-spacing: 0.01em;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+    opacity: 0; transition: opacity 1.4s ease-out 0.4s;
+    font-variant-numeric: tabular-nums;
+  }
+  html.ready #label { opacity: 1; }
+  #label .city { font-size: 22px; font-weight: 200; letter-spacing: 0.02em; }
+  #label .meta { color: var(--label-dim); margin-top: 2px; }
+
+  #tip {
+    position: fixed; left: 0; top: 0; pointer-events: none;
+    font: 400 12.5px/1 -apple-system, BlinkMacSystemFont, sans-serif;
+    color: rgba(255, 255, 255, 0.92);
+    padding: 6px 9px; border-radius: 7px;
+    background: rgba(20, 22, 28, 0.55);
+    -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4);
+    box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 4px 16px rgba(0, 0, 0, 0.35);
+    opacity: 0; transition: opacity 0.18s ease;
+    white-space: nowrap; font-variant-numeric: tabular-nums;
+  }
+  #tip.on { opacity: 1; }
+
+  #debug {
+    position: fixed; top: 44px; right: 16px; pointer-events: none;
+    font: 11px/1.45 ui-monospace, Menlo, monospace; color: #9fe39f;
+    background: rgba(0, 0, 0, 0.55); padding: 6px 8px; border-radius: 6px; white-space: pre;
+  }
+</style>
+</head>
+<body>
+<canvas id="globe"></canvas>
+<div id="label"></div>
+<div id="tip"></div>
+<div id="debug" hidden></div>
+<script>
+  // Errors never reach the screen; they go to the console.
+  window.addEventListener('error', (e) => console.error('[living-earth]', e.message));
+  window.addEventListener('contextmenu', (e) => e.preventDefault());
+  // config.js (yours, gitignored) wins; fall back to config.example.js if it's missing.
+  (function () {
+    var s = document.createElement('script');
+    s.src = 'config.js';
+    s.onerror = function () {
+      var f = document.createElement('script');
+      f.src = 'config.example.js';
+      f.onload = f.onerror = boot;
+      document.head.appendChild(f);
+    };
+    s.onload = boot;
+    document.head.appendChild(s);
+    function boot() {
+      var m = document.createElement('script');
+      m.type = 'module';
+      m.src = 'src/main.js';
+      document.head.appendChild(m);
+    }
+  })();
+</script>
+</body>
+</html>

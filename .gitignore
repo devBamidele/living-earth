@@ -1,0 +1,8 @@
+config.js
+assets/source/
+assets/*.jpg
+assets/*.png
+.venv/
+test/.harness
+.DS_Store
+node_modules/
